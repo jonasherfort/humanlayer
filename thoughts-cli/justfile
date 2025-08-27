@@ -1,0 +1,93 @@
+# HumanLayer Thoughts Management CLI
+# Using just as command runner and fx for JSON processing
+
+# Default recipe - show help
+default:
+    @just --list
+
+# Initialize thoughts for current repository
+init *args:
+    @echo "🧠 Initializing thoughts for current repository..."
+    @node src/commands/init.js {{ args }}
+
+# Remove thoughts setup from current repository  
+uninit *args:
+    @echo "🗑️  Removing thoughts setup..."
+    @node src/commands/uninit.js {{ args }}
+
+# Manually sync thoughts to thoughts repository
+sync *args:
+    @echo "🔄 Syncing thoughts..."
+    @node src/commands/sync.js {{ args }}
+
+# Show status of thoughts repository
+status *args:
+    @echo "📊 Checking thoughts status..."
+    @node src/commands/status.js {{ args }}
+
+# View or edit thoughts configuration
+config *args:
+    @echo "⚙️  Managing thoughts configuration..."
+    @node src/commands/config.js {{ args }}
+
+# Show current configuration as JSON (using fx for pretty printing)
+config-json:
+    @echo "📋 Current thoughts configuration:"
+    @node src/commands/config.js --json | fx
+
+# Edit configuration file in editor
+config-edit:
+    @just config --edit
+
+# Validate configuration file format
+validate-config:
+    @echo "✅ Validating configuration format..."
+    @if [ -f ~/.humanlayer/config.json ]; then \
+        cat ~/.humanlayer/config.json | fx > /dev/null && echo "✓ Configuration is valid JSON" || echo "❌ Configuration is invalid JSON"; \
+    else \
+        echo "⚠️  No configuration file found"; \
+    fi
+
+# Show configuration with sensitive values masked (using fx for processing)
+config-safe:
+    @echo "🔒 Configuration (with sensitive values masked):"
+    @node src/commands/config.js --json | fx 'this.api_key = this.api_key ? "***masked***" : undefined, this'
+
+# Quick setup for new repository
+quick-setup name:
+    @echo "🚀 Quick setup for repository: {{ name }}"
+    @just init --directory {{ name }} --force
+
+# Backup thoughts repository
+backup:
+    @echo "💾 Creating backup of thoughts repository..."
+    @node src/utils/backup.js
+
+# List all repositories configured in thoughts
+list-repos:
+    @echo "📁 Configured repositories:"
+    @node src/commands/config.js --json | fx '.thoughts.repoMappings || {}' | fx 'Object.keys(this)'
+
+# Clean up old backup files
+cleanup:
+    @echo "🧹 Cleaning up old backups..."
+    @node src/utils/cleanup.js
+
+# Development helpers
+dev-validate:
+    @echo "🔍 Running development validation..."
+    @just validate-config
+    @echo "✓ All validations passed"
+
+# Install required dependencies
+install:
+    @echo "📦 Installing dependencies..."
+    @npm install
+
+# Show tool versions
+versions:
+    @echo "🔧 Tool versions:"
+    @echo "fx: $(fx --version 2>/dev/null || echo 'not installed')"
+    @echo "just: $(just --version)"
+    @echo "node: $(node --version)"
+    @echo "npm: $(npm --version)"

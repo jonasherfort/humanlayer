@@ -1,0 +1,37 @@
+{
+  "name": "thoughts-cli",
+  "version": "0.1.0",
+  "description": "Standalone CLI tool for HumanLayer thoughts management using fx and just",
+  "type": "module",
+  "bin": {
+    "thoughts": "bin/thoughts"
+  },
+  "files": [
+    "bin/**/*",
+    "src/**/*",
+    "justfile",
+    "README.md"
+  ],
+  "scripts": {
+    "install-tools": "npm install -g fx@latest && npm install -g just-install",
+    "build": "echo 'No build step needed - using just for command orchestration'",
+    "test": "echo 'Tests will be added later'"
+  },
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "commander": "^14.0.0"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "keywords": [
+    "thoughts",
+    "notes",
+    "developer",
+    "cli",
+    "fx",
+    "just"
+  ],
+  "author": "HumanLayer Authors",
+  "license": "Apache-2.0"
+}

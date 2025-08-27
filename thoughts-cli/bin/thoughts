@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+
+/**
+ * Thoughts CLI - Standalone tool for HumanLayer thoughts management
+ * This is the main entry point that delegates to just commands
+ */
+
+import { execSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+import process from 'process';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const thoughtsCliDir = dirname(__dirname);
+
+// Help message
+const HELP_MESSAGE = `
+HumanLayer Thoughts Management CLI
+
+A standalone tool for managing developer thoughts and notes using fx and just.
+
+USAGE:
+    thoughts <COMMAND> [OPTIONS]
+
+COMMANDS:
+    init       Initialize thoughts for current repository
+    uninit     Remove thoughts setup from current repository  
+    sync       Manually sync thoughts to thoughts repository
+    status     Show status of thoughts repository
+    config     View or edit thoughts configuration
+    
+    config-json     Show configuration as JSON
+    config-edit     Edit configuration in editor
+    config-safe     Show configuration with masked sensitive values
+    validate-config Validate configuration file format
+    
+    quick-setup     Quick setup for new repository
+    backup          Backup thoughts repository
+    list-repos      List all configured repositories
+    cleanup         Clean up old backup files
+    
+    versions        Show tool versions
+    help            Show this help message
+
+EXAMPLES:
+    thoughts init                    # Initialize thoughts for current repo
+    thoughts init --force            # Force reinitialize 
+    thoughts quick-setup myproject   # Quick setup with name
+    thoughts config-json             # View config as pretty JSON
+    thoughts status                  # Check repository status
+    thoughts sync -m "Updated notes" # Sync with custom message
+
+For more details on a specific command:
+    thoughts <command> --help
+
+This tool uses 'just' as the command runner and 'fx' for JSON processing.
+Ensure both tools are installed and available in your PATH.
+`;
+
+function showHelp() {
+    console.log(HELP_MESSAGE);
+}
+
+function checkDependencies() {
+    try {
+        execSync('which just', { stdio: 'ignore' });
+    } catch {
+        console.error('Error: "just" command not found. Please install just: https://github.com/casey/just');
+        process.exit(1);
+    }
+    
+    try {
+        execSync('which fx', { stdio: 'ignore' });
+    } catch {
+        console.error('Error: "fx" command not found. Please install fx: npm install -g fx');
+        process.exit(1);
+    }
+}
+
+function main() {
+    const args = process.argv.slice(2);
+    
+    // Handle help
+    if (args.length === 0 || args[0] === 'help' || args[0] === '--help' || args[0] === '-h') {
+        showHelp();
+        return;
+    }
+    
+    // Check dependencies
+    checkDependencies();
+    
+    // Get the command and arguments
+    const command = args[0];
+    const commandArgs = args.slice(1);
+    
+    try {
+        // Change to thoughts-cli directory and run just command
+        process.chdir(thoughtsCliDir);
+        const justCommand = `just ${command} ${commandArgs.join(' ')}`;
+        
+        execSync(justCommand, { 
+            stdio: 'inherit',
+            cwd: thoughtsCliDir
+        });
+    } catch (error) {
+        if (error.status === 127) {
+            console.error(`Error: Unknown command "${command}"`);
+            console.error('Run "thoughts help" to see available commands.');
+        } else {
+            console.error(`Error executing command: ${error.message}`);
+        }
+        process.exit(error.status || 1);
+    }
+}
+
+main();
