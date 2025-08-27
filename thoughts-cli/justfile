@@ -87,7 +87,7 @@ install:
 # Show tool versions
 versions:
     @echo "🔧 Tool versions:"
-    @echo "fx: $(fx --version 2>/dev/null || echo 'not installed')"
+    @echo "fx: $(echo '{}' | fx > /dev/null 2>&1 && echo 'installed' || echo 'not installed')"
     @echo "just: $(just --version)"
     @echo "node: $(node --version)"
     @echo "npm: $(npm --version)"

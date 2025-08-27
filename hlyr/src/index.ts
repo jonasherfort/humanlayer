@@ -8,7 +8,7 @@ import { configShowCommand } from './commands/configShow.js'
 import { pingCommand } from './commands/ping.js'
 import { launchCommand } from './commands/launch.js'
 import { alertCommand } from './commands/alert.js'
-import { thoughtsCommand } from './commands/thoughts.js'
+
 import { joinWaitlistCommand } from './commands/joinWaitlist.js'
 import { startClaudeApprovalsMCPServer } from './mcp.js'
 import {
@@ -67,7 +67,7 @@ async function authenticate(printSelectedProject: boolean = false) {
 
 program.name('humanlayer').description('HumanLayer, but on your command-line.').version(VERSION)
 
-const UNPROTECTED_COMMANDS = ['config', 'login', 'thoughts', 'join-waitlist', 'launch', 'mcp']
+const UNPROTECTED_COMMANDS = ['config', 'login', 'join-waitlist', 'launch', 'mcp']
 
 program.hook('preAction', async (thisCmd, actionCmd) => {
   // Get the full command path by traversing up the command hierarchy
@@ -180,8 +180,6 @@ program
   .option('--daemon-socket <path>', 'Path to daemon socket')
   .action(alertCommand)
 
-// Add thoughts command
-thoughtsCommand(program)
 
 // Add join-waitlist command
 program
